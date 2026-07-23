@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cartelera de Películas</title>
     <link rel='stylesheet' href='/stylesheets/style.css' />
     <style>
@@ -44,9 +46,7 @@
             transition: background 0.2s;
         }
 
-        .btn-logout:hover {
-            background-color: #c0392b;
-        }
+        .btn-logout:hover { background-color: #c0392b; }
 
         /* Contenedor tipo tarjeta limpia para la tabla */
         .content-container {
@@ -63,7 +63,6 @@
             margin-bottom: 30px;
         }
 
-        /* Título de la sección */
         h1, h2 {
             color: #1e3d59;
             margin-top: 0;
@@ -82,7 +81,6 @@
             margin-bottom: 25px;
         }
 
-        /* Botón azul estilizado para nueva película */
         .btn-create {
             display: inline-block;
             background-color: #3498db;
@@ -102,7 +100,6 @@
             box-shadow: 0 6px 16px rgba(52, 152, 219, 0.3);
         }
 
-        /* Estilización para la Tabla de Datos */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -132,31 +129,11 @@
         tr:last-child td { border-bottom: none; }
         tr:hover td { background-color: #f8fafd; }
 
-        .link-action {
-            color: #3498db;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.2s;
-            margin-right: 12px;
-        }
+        .link-action { color: #3498db; text-decoration: none; font-weight: 600; }
+        .link-action:hover { color: #1f6fa2; text-decoration: underline; }
 
-        .link-action:hover {
-            color: #1f6fa2;
-            text-decoration: underline;
-        }
-
-        .link-edit {
-            color: #f39c12;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.2s;
-            margin-right: 12px;
-        }
-
-        .link-edit:hover {
-            color: #d35400;
-            text-decoration: underline;
-        }
+        .link-edit { color: #f39c12; text-decoration: none; font-weight: 600; }
+        .link-edit:hover { color: #d35400; text-decoration: underline; }
 
         .btn-delete {
             color: #e74c3c;
@@ -165,14 +142,43 @@
             background: none;
             font-weight: 600;
             font-size: 0.95rem;
-            transition: color 0.2s;
             padding: 0;
         }
+        .btn-delete:hover { color: #c0392b; text-decoration: underline; }
 
-        .btn-delete:hover {
-            color: #c0392b;
-            text-decoration: underline;
+        /* 🛒 Estilos para el mini-formulario del carrito */
+        .cart-form-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            background: #f0fdf4;
+            padding: 4px 8px;
+            border-radius: 8px;
+            border: 1px solid #bbf7d0;
         }
+
+        .cart-input-cant {
+            width: 45px;
+            padding: 4px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .btn-add-cart {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+        .btn-add-cart:hover { background-color: #219653; }
 
         .link-back {
             display: inline-flex;
@@ -182,9 +188,7 @@
             text-decoration: none;
             font-weight: 500;
             margin-top: 15px;
-            transition: color 0.2s;
         }
-
         .link-back:hover { color: #1e3d59; }
 
         .api-render-container {
@@ -200,34 +204,38 @@
             border-bottom: 1px dashed #e2e8f0;
             display: flex;
             justify-content: space-between;
+            align-items: center;
             font-size: 0.92rem;
         }
-        
         .api-item:last-child { border-bottom: none; }
         .badge-api { background: #3498db; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     </style>
 </head>
 <body>
 
-    <!-- 🛠️ HELPER LOCAL PARA VERIFICAR ROLES (Insensible a mayúsculas/minúsculas) -->
     <% 
-        const esAdminOEmpleado = user && user.rol && ['administrador', 'admin', 'empleado'].includes(String(user.rol).toLowerCase());
-        const nombreUsuario = user ? (user.username || user.nombre || 'Usuario') : '';
+        // 🔹 Normalización de variables de sesión y lista de películas
+        const currentUser = (typeof user !== 'undefined' && user) ? user : ((typeof usuario !== 'undefined' && usuario) ? usuario : null);
+        const listaPeliculas = (typeof peliculas !== 'undefined' && Array.isArray(peliculas)) ? peliculas : [];
+        const esAdminOEmpleado = currentUser && currentUser.rol && ['administrador', 'admin', 'empleado'].includes(String(currentUser.rol).toLowerCase());
+        const nombreUsuario = currentUser ? (currentUser.username || currentUser.nombre || currentUser.usuario || 'Usuario') : '';
     %>
 
     <!-- 👤 BARRA DE USUARIO LOGUEADO -->
-    <% if (user) { %>
+    <% if (currentUser) { %>
         <div class="user-bar">
-            <span>👤 Conectado como: <strong><%= nombreUsuario %></strong> (<span style="color:#f1c40f;"><%= user.rol %></span>)</span>
-            <a href="/users/logout" class="btn-logout">🔑 Cerrar Sesión</a>
+            <span>👤 Conectado como: <strong><%= nombreUsuario %></strong> (<span style="color:#f1c40f;"><%= currentUser.rol %></span>)</span>
+            <div>
+                <a href="/carrito" style="color: #1e3d59; background: #ffffff; padding: 6px 14px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.85rem; margin-right: 10px;">🛒 Ver Mi Carrito</a>
+                <a href="/users/logout" class="btn-logout">🔑 Cerrar Sesión</a>
+            </div>
         </div>
     <% } %>
 
     <div class="content-container">
-        <h1>🎬 Cartelera de Películas (Renderizado por Vista/EJS)</h1>
-        <p>Gestión de los títulos disponibles en el complejo de cine.</p>
+        <h1>🎬 Cartelera de Películas</h1>
+        <p>Gestión y selección de títulos disponibles en el complejo de cine.</p>
         
-        <!-- 🔐 BOTÓN CREAR: Visible para Administrador y Empleado -->
         <% if (esAdminOEmpleado) { %>
             <a href="/nueva-pelicula" class="btn-create">+ Añadir Nueva Película</a>
         <% } %>
@@ -239,33 +247,57 @@
                     <th>Título</th>
                     <th>Director</th>
                     <th>Año</th>
-                    <!-- 🔐 Cabecera de acciones: Visible si hay sesión activa -->
-                    <% if (user) { %>
-                        <th><%= esAdminOEmpleado ? 'Acciones' : 'Información' %></th>
+                    <% if (currentUser) { %>
+                        <th>Acciones & Boletos</th>
                     <% } %>
                 </tr>
             </thead>
             <tbody>
-                <% peliculas.forEach(function(pelicula) { %>
-                    <tr>
-                        <td><%= pelicula.id %></td>
-                        <td><strong><%= pelicula.titulo %></strong></td>
-                        <td><%= pelicula.director %></td>
-                        <td><%= pelicula.anio %></td>
+                <% if (listaPeliculas.length > 0) { %>
+                    <% listaPeliculas.forEach(function(pelicula) { 
+                        const pId = pelicula.id || pelicula.id_pelicula;
+                        const pTitulo = pelicula.titulo || pelicula.nombre || 'Sin título';
+                    %>
+                        <tr>
+                            <td><%= pId %></td>
+                            <td><strong><%= pTitulo %></strong></td>
+                            <td><%= pelicula.director || 'N/D' %></td>
+                            <td><%= pelicula.anio || pelicula.anio_estreno || 'N/D' %></td>
 
-                        <!-- 🔐 Columna de opciones -->
-                        <% if (user) { %>
-                            <td>
-                                <a href="/pelicula/<%= pelicula.id %>" class="link-action">🔍 Ver Detalles</a>
-                                
-                                <% if (esAdminOEmpleado) { %>
-                                    <a href="/pelicula/editar/<%= pelicula.id %>" class="link-edit">✏️ Editar</a>
-                                    <button onclick="eliminarPelicula(<%= pelicula.id %>)" class="btn-delete">🗑️ Eliminar</button>
-                                <% } %>
-                            </td>
-                        <% } %>
+                            <% if (currentUser) { %>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                        
+                                        <a href="/pelicula/<%= pId %>" class="link-action">🔍 Detalles</a>
+
+                                        <!-- 🛒 FORMULARIO SEGURO DE AGREGAR AL CARRITO -->
+                                        <form action="/carrito/agregar" method="POST" class="cart-form-inline">
+                                            <input type="hidden" name="id" value="<%= pId %>">
+                                            <input type="hidden" name="nombre" value="<%= pTitulo %>">
+                                            <input type="hidden" name="precio" value="<%= pelicula.precio || 12.00 %>">
+                                            <input type="hidden" name="tipo" value="Entrada">
+                                            
+                                            <input type="number" name="cantidad" value="1" min="1" max="10" class="cart-input-cant">
+                                            <button type="submit" class="btn-add-cart">🛒 Añadir</button>
+                                        </form>
+
+                                        <% if (esAdminOEmpleado) { %>
+                                            <a href="/pelicula/editar/<%= pId %>" class="link-edit">✏️ Editar</a>
+                                            <button data-id="<%= pId %>" onclick="eliminarPelicula(this.dataset.id)" class="btn-delete">🗑️ Eliminar</button>
+                                        <% } %>
+
+                                    </div>
+                                </td>
+                            <% } %>
+                        </tr>
+                    <% }); %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="<%= currentUser ? 5 : 4 %>" style="text-align: center; color: #a0aec0; padding: 20px;">
+                            No hay películas registradas o disponibles en este momento.
+                        </td>
                     </tr>
-                <% }); %>
+                <% } %>
             </tbody>
         </table>
 
@@ -273,10 +305,10 @@
     </div>
 
     <!-- 🔐 FEED DE CARTELERA ASÍNCRONA -->
-    <% if (user) { %>
+    <% if (currentUser) { %>
         <div class="content-container">
             <h2>⚡ Feed de Cartelera Asíncrona <span class="badge-api">CLIENT-SIDE FETCH</span></h2>
-            <p style="color:#718096; font-size:0.9rem; margin-top:0;">Esta sección se genera de forma reactiva pidiendo los objetos directamente a tu endpoint del API JSON:</p>
+            <p style="color:#718096; font-size:0.9rem; margin-top:0;">Esta sección se genera de forma reactiva pidiendo los objetos directamente al API JSON:</p>
             
             <div class="api-render-container">
                 <div id="lista-peliculas-api">
@@ -288,14 +320,11 @@
 
     <script>
     function eliminarPelicula(id) {
+        if (!id) return;
         if (confirm('¿Seguro que quieres borrar esta película?')) {
-            fetch('/pelicula/eliminar/' + id, {
-                method: 'DELETE'
-            })
+            fetch('/pelicula/eliminar/' + id, { method: 'DELETE' })
             .then(respuesta => respuesta.json())
-            .then(datos => {
-                window.location.reload(); 
-            })
+            .then(datos => { window.location.reload(); })
             .catch(error => console.log('Error:', error));
         }
     }
@@ -306,16 +335,13 @@
         if (contenedorApi) {
             fetch('/api/peliculas') 
                 .then(response => {
-                    if (!response.ok) {
-                        throw new Error('No autorizado');
-                    }
+                    if (!response.ok) throw new Error('No autorizado');
                     return response.json();
                 })
                 .then(data => {
                     contenedorApi.innerHTML = '';
-                    
-                    if(data.length === 0) {
-                        contenedorApi.innerHTML = `<p style="color:#a0aec0;">No hay títulos indexados en el log de la API.</p>`;
+                    if(!data || data.length === 0) {
+                        contenedorApi.innerHTML = `<p style="color:#a0aec0;">No hay títulos indexados en la API.</p>`;
                         return;
                     }
 
@@ -323,16 +349,15 @@
                         const div = document.createElement('div');
                         div.className = 'api-item';
                         div.innerHTML = `
-                            <span>🎥 <strong>${p.titulo}</strong> (Dir: ${p.director})</span>
-                            <span style="color:#2980b9;">📅 Estreno: <strong>${p.anio}</strong></span>
+                            <span>🎥 <strong>${p.titulo || p.nombre}</strong> (Dir: ${p.director || 'Desconocido'})</span>
+                            <span style="color:#2980b9;">📅 Estreno: <strong>${p.anio || 'N/D'}</strong></span>
                         `;
                         contenedorApi.appendChild(div);
                     });
                 })
                 .catch(error => {
-                    console.error('Error en fetch de la API de películas:', error);
                     contenedorApi.innerHTML = `
-                        <p style="color:#e67e22;">⚠️ <strong>Acceso limitado:</strong> Solo los administradores y empleados pueden sincronizar directamente con el feed del API JSON.</p>
+                        <p style="color:#e67e22;">⚠️ <strong>Acceso limitado:</strong> Solo usuarios autenticados pueden sincronizar con el feed API.</p>
                     `;
                 });
         }

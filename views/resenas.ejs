@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof titulo !== 'undefined' ? titulo : 'Studio Ghibli Cinema' %></title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+        }
+        .text-ghibli { color: #1f3a52; }
+        .btn-cinema {
+            background-color: #1f3a52;
+            color: white;
+            border: none;
+            transition: background-color 0.2s ease;
+        }
+        .btn-cinema:hover {
+            background-color: #152839;
+            color: white;
+        }
+        .form-control, .form-select { border-color: #cbd5e1; }
+        .form-control:focus, .form-select:focus {
+            border-color: #1f3a52;
+            box-shadow: 0 0 0 0.25rem rgba(31, 58, 82, 0.15);
+        }
+    </style>
+</head>
+<body class="p-4">
+    <% 
+        // 🔹 Evaluamos la sesión de forma segura soportando 'usuario' o 'user'
+        const currentUser = (typeof usuario !== 'undefined' && usuario) ? usuario : ((typeof user !== 'undefined' && user) ? user : null);
+    %>
+    <div class="container">
+        <!-- Encabezado -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 text-ghibli fw-bold mb-0"><%= typeof titulo !== 'undefined' ? titulo : '⭐ Reseñas de la Comunidad' %></h1>
+                <% if (currentUser) { %>
+                    <small class="text-muted">
+                        Sesión iniciada como: <span class="badge bg-info text-dark fw-bold"><%= currentUser.rol || 'Usuario' %></span> 
+                        (<%= currentUser.nombre || currentUser.usuario || currentUser.username || currentUser.email || 'Conectado' %>)
+                    </small>
+                <% } %>
+            </div>
+            <a href="/" class="btn btn-outline-secondary btn-sm rounded-pill px-3">← Volver al Inicio</a>
+        </div>
+
+        <!-- 🔔 Alertas de Feedback en Pantalla -->
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+                ⚠️ <strong>Aviso:</strong> <%= error %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <% if (typeof exito !== 'undefined' && exito) { %>
+            <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+                ✅ <%= exito %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <!-- Formulario para publicar reseña -->
+        <div class="card p-4 mb-4 shadow-sm">
+            <h2 class="h5 mb-3 text-ghibli fw-bold">⭐ Escribir una Reseña</h2>
+            <form action="/resenas" method="POST">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label text-secondary fw-semibold small">Película</label>
+                        <select name="pelicula_id" class="form-select" required>
+                            <option value="" disabled selected>Selecciona una película...</option>
+                            <% if (typeof peliculas !== 'undefined' && peliculas && peliculas.length > 0) { %>
+                                <% peliculas.forEach(p => { %>
+                                    <option value="<%= p.id || p.id_pelicula %>">
+                                        <%= p.titulo || p.nombre || p.titulo_pelicula %>
+                                    </option>
+                                <% }) %>
+                            <% } else { %>
+                                <option value="" disabled>⚠️ No hay películas disponibles en la base de datos</option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-secondary fw-semibold small">Puntuación (1 al 5)</label>
+                        <input type="number" name="puntuacion" class="form-control" placeholder="5" min="1" max="5" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-secondary fw-semibold small">Comentario</label>
+                        <textarea name="comentario" class="form-control" rows="2" placeholder="¿Qué opinas sobre esta película de Ghibli?" required></textarea>
+                    </div>
+                </div>
+                <div class="mt-3 text-end">
+                    <button type="submit" class="btn btn-cinema fw-bold rounded-pill px-4">Publicar Reseña</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Listado de Reseñas -->
+        <div class="card p-4 shadow-sm">
+            <h2 class="h5 mb-3 text-ghibli fw-bold">💬 Opiniones de la Comunidad</h2>
+            <% if (typeof resenas !== 'undefined' && resenas && resenas.length > 0) { %>
+                <div class="row g-3">
+                    <% resenas.forEach(r => { %>
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <h6 class="fw-bold text-ghibli mb-0">
+                                            <%= r.pelicula_titulo || r.titulo || r.nombre || 'Película' %>
+                                        </h6>
+                                        <span class="badge bg-warning text-dark fw-bold">⭐ <%= r.puntuacion %>/5</span>
+                                    </div>
+                                    <p class="text-secondary small mb-2">"<%= r.comentario %>"</p>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2 border-top pt-2">
+                                    <!-- 🔹 Búsqueda exhaustiva del nombre del autor -->
+                                    <small class="text-muted">
+                                        Por: <strong><%= r.usuario_nombre || r.nombre_usuario || r.nombre_completo || r.usuario || r.username || r.nombre || r.email || 'Anónimo' %></strong>
+                                    </small>
+                                    
+                                    <!-- 🔹 Botón borrar tolerable a 'id' o 'id_resena' -->
+                                    <% if (currentUser && currentUser.rol === 'Administrador') { %>
+                                        <button data-id="<%= r.id || r.id_resena %>" onclick="eliminarResena(this.dataset.id)" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-2">Borrar</button>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <p class="text-center text-muted py-3 mb-0">Aún no hay reseñas registradas. ¡Sé el primero en opinar!</p>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Scripts Bootstrap 5 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function eliminarResena(id) {
+            if (confirm('¿Deseas eliminar este comentario?')) {
+                try {
+                    const res = await fetch(`/resenas/${id}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        alert('Error al borrar la reseña');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Error de conexión');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

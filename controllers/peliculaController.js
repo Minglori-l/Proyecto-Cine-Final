@@ -11,6 +11,7 @@ class PeliculaController {
             const peliculas = await Pelicula.obtenerTodas();
             res.json(peliculas);
         } catch (error) {
+            console.error("❌ Error en listarTodo:", error);
             res.status(500).json({ error: error.message });
         }
     }
@@ -18,9 +19,10 @@ class PeliculaController {
     async buscarPorId(req, res) {
         try {
             const rows = await Pelicula.obtenerPorId(req.params.id);
-            if (rows.length === 0) return res.status(404).json({ mensaje: "Película no encontrada" });
+            if (!rows || rows.length === 0) return res.status(404).json({ mensaje: "Película no encontrada" });
             res.json(rows[0]);
         } catch (error) {
+            console.error("❌ Error en buscarPorId:", error);
             res.status(500).json({ error: error.message });
         }
     }
@@ -29,7 +31,7 @@ class PeliculaController {
         try {
             const { titulo, director, anio } = req.body;
 
-            // 🚨 VALIDACIÓN: Verificar campos obligatorios y formato básico
+            // VALIDACIÓN: Verificar campos obligatorios y formato básico
             if (!titulo || !director || !anio || titulo.trim() === '' || director.trim() === '') {
                 return res.status(400).json({ error: "Todos los campos (titulo, director, anio) son obligatorios y no pueden estar vacíos." });
             }
@@ -40,14 +42,14 @@ class PeliculaController {
 
             const result = await Pelicula.crear(titulo, director, anio);
 
-            // 🌟 DETECTAR ORIGEN: Si viene del formulario HTML del navegador
-            if (req.headers['content-type'] === 'application/x-www-form-urlencoded') {
+            // Verificación segura del tipo de contenido (Formulario Web vs Postman/Fetch)
+            if (req.is('urlencoded') || (req.headers['content-type'] && req.headers['content-type'].includes('urlencoded'))) {
                 return res.redirect('/api/peliculas/cartelera');
             }
 
-            // Si viene de Postman, un cliente externo o fetch de JS, responde JSON
             res.status(201).json({ mensaje: "Película agregada", id: result.insertId });
         } catch (error) {
+            console.error("❌ Error en agregar:", error);
             res.status(500).json({ error: error.message });
         }
     }
@@ -56,7 +58,6 @@ class PeliculaController {
         try {
             const { titulo, director, anio } = req.body;
 
-            // 🚨 VALIDACIÓN: Verificar campos obligatorios en la edición
             if (!titulo || !director || !anio || titulo.trim() === '' || director.trim() === '') {
                 return res.status(400).json({ error: "No se puede actualizar: Todos los campos son obligatorios." });
             }
@@ -68,14 +69,13 @@ class PeliculaController {
             const result = await Pelicula.actualizar(req.params.id, titulo, director, anio);
             if (result.affectedRows === 0) return res.status(404).json({ mensaje: "No encontrada" });
 
-            // 🌟 DETECTAR ORIGEN: Si viene del formulario HTML del navegador, redirige a la vista gráfica
-            if (req.headers['content-type'] === 'application/x-www-form-urlencoded') {
+            if (req.is('urlencoded') || (req.headers['content-type'] && req.headers['content-type'].includes('urlencoded'))) {
                 return res.redirect('/api/peliculas/cartelera');
             }
 
-            // Si viene de Postman o un fetch de JS, responde JSON
             res.json({ mensaje: "Actualizada con éxito" });
         } catch (error) {
+            console.error("❌ Error en editar:", error);
             res.status(500).json({ error: error.message });
         }
     }
@@ -86,6 +86,7 @@ class PeliculaController {
             if (result.affectedRows === 0) return res.status(404).json({ mensaje: "No encontrada" });
             res.json({ mensaje: "Eliminada correctamente" });
         } catch (error) {
+            console.error("❌ Error en eliminar:", error);
             res.status(500).json({ error: error.message });
         }
     }
@@ -98,12 +99,14 @@ class PeliculaController {
         try {
             const peliculas = await Pelicula.obtenerTodas();
             
-            // 🔑 Extraemos el usuario desde req.user (proporcionado por JWT) o res.locals.user
-            const user = req.user || res.locals.user || null;
+            // Soporta JWT, res.locals y req.session
+            const user = req.user || res.locals.user || (req.session ? req.session.user || req.session.usuario : null) || null;
 
-            res.render('peliculas', { titulo: 'Cartelera de Cine', peliculas, user });
+            // Renderiza views/peliculas.ejs (asegúrate que el archivo se llame peliculas.ejs)
+            res.render('peliculas', { titulo: 'Cartelera de Cine', peliculas: peliculas || [], user });
         } catch (error) {
-            res.send("Error al cargar la cartelera");
+            console.error("❌ Error en vistaPeliculas:", error);
+            res.status(500).send("Error al cargar la cartelera: " + error.message);
         }
     }
 
@@ -111,9 +114,8 @@ class PeliculaController {
         try {
             const { titulo, director, anio } = req.body;
 
-            // 🚨 VALIDACIÓN: Para el formulario Web
             if (!titulo || !director || !anio || titulo.trim() === '' || director.trim() === '') {
-                return res.send("Error: Todos los campos son obligatorios para registrar la película. Por favor regresa e intenta de nuevo.");
+                return res.send("Error: Todos los campos son obligatorios para registrar la película.");
             }
 
             if (isNaN(anio)) {
@@ -123,39 +125,46 @@ class PeliculaController {
             await Pelicula.crear(titulo, director, anio);
             res.redirect('/api/peliculas/cartelera');
         } catch (error) {
-            res.send("Error al guardar");
+            console.error("❌ Error en agregarDesdeWeb:", error);
+            res.status(500).send("Error al guardar la película: " + error.message);
         }
     }
 
     async vistaDetalle(req, res) {
         try {
             const rows = await Pelicula.obtenerPorId(req.params.id);
-            if (rows.length === 0) return res.send("No encontrada");
+            if (!rows || rows.length === 0) return res.status(404).send("Película no encontrada");
 
-            // 🔑 Extraemos el usuario desde req.user / res.locals.user
-            const user = req.user || res.locals.user || null;
+            const user = req.user || res.locals.user || (req.session ? req.session.user || req.session.usuario : null) || null;
 
             res.render('detalle-pelicula', { pelicula: rows[0], user });
         } catch (error) {
-            res.send("Error");
+            console.error("❌ Error en vistaDetalle:", error);
+            res.status(500).send("Error al cargar detalle: " + error.message);
         }
     }
 
     vistaNuevaPelicula(req, res) {
-        const user = req.user || res.locals.user || null;
-        res.render('nueva-pelicula', { user });
+        try {
+            const user = req.user || res.locals.user || (req.session ? req.session.user || req.session.usuario : null) || null;
+            res.render('nueva-pelicula', { user });
+        } catch (error) {
+            console.error("❌ Error en vistaNuevaPelicula:", error);
+            res.status(500).send("Error al cargar el formulario de nueva película");
+        }
     }
 
     async vistaEditarPelicula(req, res) {
         try {
             const rows = await Pelicula.obtenerPorId(req.params.id);
-            if (rows.length === 0) return res.send("Película no encontrada");
+            if (!rows || rows.length === 0) return res.status(404).send("Película no encontrada");
 
-            const user = req.user || res.locals.user || null;
+            const user = req.user || res.locals.user || (req.session ? req.session.user || req.session.usuario : null) || null;
 
             res.render('editar-pelicula', { pelicula: rows[0], user });
         } catch (error) {
-            res.send("Error al cargar el formulario de edición");
+            console.error("❌ Error en vistaEditarPelicula:", error);
+            res.status(500).send("Error al cargar formulario de edición: " + error.message);
         }
     }
 }

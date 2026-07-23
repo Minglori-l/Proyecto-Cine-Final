@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof titulo !== 'undefined' ? titulo : 'Studio Ghibli Cinema - Carrito' %></title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+        }
+        .text-ghibli { color: #1f3a52; }
+        .table-ghibli-header th {
+            background-color: #1f3a52 !important;
+            color: #ffffff !important;
+        }
+        .btn-cinema {
+            background-color: #1f3a52;
+            color: white;
+            border: none;
+            transition: background-color 0.2s ease;
+        }
+        .btn-cinema:hover {
+            background-color: #152839;
+            color: white;
+        }
+    </style>
+</head>
+<body class="p-4">
+    <% 
+        // 🔹 Normalización flexible de variables para evitar errores
+        const currentUser = (typeof usuario !== 'undefined' && usuario) ? usuario : ((typeof user !== 'undefined' && user) ? user : null);
+        const cartItems = (typeof items !== 'undefined' && items) ? items : ((typeof carrito !== 'undefined' && carrito) ? carrito : []);
+        const msgExito = (typeof mensajeExito !== 'undefined' && mensajeExito) ? mensajeExito : ((typeof exito !== 'undefined' && exito) ? exito : null);
+        const msgError = typeof error !== 'undefined' ? error : null;
+
+        // 🔹 Cálculo dinámico de respaldo en caso de que 'total' no venga definido desde el backend
+        let totalPagar = 0;
+        if (typeof total !== 'undefined' && total !== null) {
+            totalPagar = parseFloat(total);
+        } else {
+            cartItems.forEach(i => {
+                const sub = i.subtotal ? parseFloat(i.subtotal) : (parseFloat(i.precio || 0) * parseInt(i.cantidad || 1));
+                totalPagar += sub;
+            });
+        }
+    %>
+
+    <div class="container">
+        <!-- Encabezado -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 text-ghibli fw-bold mb-0"><%= typeof titulo !== 'undefined' ? titulo : '🛒 Tu Carrito de Compras' %></h1>
+                <% if (currentUser) { %>
+                    <small class="text-muted">
+                        Sesión iniciada como: <span class="badge bg-info text-dark fw-bold"><%= currentUser.rol || 'Cliente' %></span>
+                    </small>
+                <% } %>
+            </div>
+            <a href="/" class="btn btn-outline-secondary btn-sm rounded-pill px-3">← Volver al Inicio</a>
+        </div>
+
+        <!-- 🔔 Mensajes de Alerta (Éxito y Error) -->
+        <% if (msgExito) { %>
+            <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+                ✅ <%= msgExito %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <% if (msgError) { %>
+            <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+                ⚠️ <%= msgError %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <% } %>
+
+        <!-- Tabla del Carrito -->
+        <div class="card p-4 shadow-sm">
+            <h2 class="h5 mb-3 text-ghibli fw-bold">🛒 Resumen de tu Compra</h2>
+            <div class="table-responsive rounded-3 border">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="table-ghibli-header">
+                            <th>Producto / Entrada</th>
+                            <th>Tipo</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unitario</th>
+                            <th>Subtotal</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (cartItems && cartItems.length > 0) { %>
+                            <% cartItems.forEach(item => { 
+                                const precioUnitario = parseFloat(item.precio || 0);
+                                const subtotalItem = item.subtotal ? parseFloat(item.subtotal) : (precioUnitario * parseInt(item.cantidad || 1));
+                                const itemId = item.id || item.pelicula_id;
+                            %>
+                                <tr>
+                                    <td class="fw-bold text-dark">
+                                        <%= item.item_nombre || item.nombre || item.titulo || 'Entrada Cine' %>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border"><%= item.tipo || 'Entrada' %></span>
+                                    </td>
+                                    <td><%= item.cantidad %></td>
+                                    <td>$<%= precioUnitario.toFixed(2) %></td>
+                                    <td class="fw-bold text-ghibli">$<%= subtotalItem.toFixed(2) %></td>
+                                    <td class="text-center">
+                                        <!-- Botón AJAX (Consume router.delete('/:id')) -->
+                                        <button data-id="<%= itemId %>" onclick="eliminarItemCarrito(this.dataset.id)" class="btn btn-outline-danger btn-sm rounded-3">
+                                            🗑️ Quitar
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Tu carrito está vacío actualmente.
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Total y Finalización -->
+            <% if (cartItems && cartItems.length > 0) { %>
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                    <div>
+                        <span class="text-muted">Total a pagar:</span>
+                        <h3 class="fw-bold text-success mb-0">$<%= totalPagar.toFixed(2) %></h3>
+                    </div>
+                    <!-- Formulario que envía a router.post('/finalizar') -->
+                    <form action="/carrito/finalizar" method="POST">
+                        <button type="submit" class="btn btn-cinema btn-lg fw-bold rounded-pill px-4">
+                            Procesar Compra 🎉
+                        </button>
+                    </form>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        async function eliminarItemCarrito(id) {
+            if (confirm('¿Quitar este producto del carrito?')) {
+                try {
+                    // Intenta primero con el método DELETE a /carrito/:id
+                    const res = await fetch(`/carrito/${id}`, { 
+                        method: 'DELETE',
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    if (res.ok) {
+                        window.location.reload();
+                    } else {
+                        // Fallback opcional por POST si tu backend prefiere POST
+                        const resPost = await fetch(`/carrito/eliminar/${id}`, { method: 'POST' });
+                        if (resPost.ok) {
+                            window.location.reload();
+                        } else {
+                            alert('Error al quitar el elemento');
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Error de conexión al eliminar');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -62,8 +62,12 @@ Siga cuidadosamente estos pasos para ejecutar el sistema en un entorno de desarr
 ### Paso 1: Obtención del Código
 Clona este repositorio en tu equipo local o extrae los archivos en la carpeta de destino deseada.
 ```bash
-git clone [https://github.com/Minglori-l/Cine-Actividad-3.git](https://github.com/Minglori-l/Cine-Actividad-3.git)
+
 ```
+git clone: `https://github.com/Minglori-l/Cine-Actividad-3.git`
+
+
+---
 
 ### Paso 2: Instalación de Dependencias
 Abre una terminal en el directorio raíz del proyecto y ejecuta:
@@ -73,7 +77,7 @@ npm install
 
 ### Paso 3: Configuración Automática de Base de Datos
 1. Inicia tu entorno MySQL local (ej. a través de XAMPP, Laragon o MySQL Workbench).
-2. Crea manualmente una base de datos vacía llamada `cine_db`:
+2. Crea manualmente una base de datos vacía llamada `cine_db`: `https://localhost/phpmyadmin`
    ```sql
    CREATE DATABASE cine_db;
    ```

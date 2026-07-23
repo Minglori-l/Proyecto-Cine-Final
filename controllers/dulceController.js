@@ -23,13 +23,13 @@ class DulceController {
             // Verificamos si la petición viene desde un formulario HTML
             const contentType = req.headers['content-type'] || '';
             if (contentType.includes('application/x-www-form-urlencoded')) {
-                // 🟢 CORREGIDO: De '/api/dulces/catogo' a la ruta correcta del catálogo
+                
                 return res.redirect('/api/dulces/catalogo');
             }
 
             res.status(201).json({ mensaje: "Producto de dulcería agregado con éxito!" });
         } catch (error) {
-            // 🟢 CORREGIDO: De 'error.mensage' a 'error.message'
+            
             res.status(500).json({ error: error.message });
         }
     }
@@ -70,7 +70,6 @@ class DulceController {
     try {
         const dulces = await Dulce.obtenerTodos();
         
-        // 🟢 Ponlo en PLURAL si tu archivo es dulces.ejs:
         res.render('dulces', {
             titulo: 'Gestión de Dulcería',
             dulces,
