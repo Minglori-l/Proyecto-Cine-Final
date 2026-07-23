@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Administración del Cine</title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+
+    <style>
+    /* Configuración con vibras Ghibli / Cine Clásico */
+    body {
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background-image: url('https://i.pinimg.com/1200x/ea/5a/84/ea5a843c19f3da122ec6d02f061f64b2.jpg');
+        background-size: cover;          /* Hace que la imagen cubra toda la pantalla sin deformarse */
+        background-position: center;     /* Centra el cielo en la pantalla */
+        background-attachment: fixed;    /* El fondo se queda quieto si hay scroll (da un efecto premium) */
+        margin: 0;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 85vh;
+    }
+
+    /* 👑 Barra de usuario superior estilo cristal traslúcido */
+    .user-bar {
+        max-width: 900px;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(30, 61, 89, 0.85);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        color: white;
+        padding: 12px 25px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        box-sizing: border-box;
+    }
+
+    .btn-logout {
+        background-color: #e74c3c;
+        color: white;
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: background 0.2s;
+    }
+
+    .btn-logout:hover {
+        background-color: #c0392b;
+    }
+
+    /* Contenedor principal para agrupar todo */
+    .container {
+        max-width: 900px;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.507); /* Blanco con 75% de opacidad para ver el cielo de fondo */
+        backdrop-filter: blur(12px);          /* Efecto de desenfoque premium (vidrio esmerilado) */
+        -webkit-backdrop-filter: blur(12px);  /* Soporte para Safari */
+        padding: 50px 40px;
+        border-radius: 20px;                  /* Bordes más redondeados y amigables estilo Ghibli */
+        border: 1px solid rgba(255, 255, 255, 0.4); /* Un borde brillante muy sutil */
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08); /* Sombra suave para dar profundidad */
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    /* Para asegurarnos de que los botones se organicen en una bonita fila horizontal */
+    .menu-grid {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap; /* Si la pantalla es pequeña, se acomodan solos */
+        margin-top: 30px;
+    }
+
+    /* Estilo para los botones en forma de tarjetas limpias */
+    .menu-grid a {
+        display: flex;
+        flex-direction: column; /* Icono arriba, texto abajo */
+        align-items: center;
+        justify-content: center;
+        min-width: 160px;
+        padding: 20px;
+        background: #ffffff;
+        color: #1e3d59;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* Efecto al pasar el cursor sobre los botones */
+    .menu-grid a:hover {
+        transform: translateY(-5px);
+        background-color: #1e3d59;
+        color: #ffffffd2;
+        box-shadow: 0 8px 20px rgba(30, 61, 89, 0.3);
+    }
+
+    /* Espaciado para los emojis */
+    .menu-grid a span {
+        font-size: 1.8rem;
+        margin-bottom: 8px;
+    }
+    </style>
+</head>
+<body>
+
+    <!-- 👤 BARRA DE USUARIO LOGUEADO / INVITADO -->
+    <% if (user) { %>
+        <div class="user-bar">
+            <span>👤 Hola, <strong><%= user.username %></strong> (<span style="color:#f1c40f;"><%= user.rol %></span>)</span>
+            <a href="/users/logout" class="btn-logout">🔑 Cerrar Sesión</a>
+        </div>
+    <% } else { %>
+        <!-- 🚪 Esto saldrá si NO has iniciado sesión -->
+        <div class="user-bar" style="background: rgba(52, 73, 94, 0.85);">
+            <span>👋 ¡Bienvenido al Cine! No has iniciado sesión.</span>
+            <a href="/users/login" class="btn-logout" style="background-color: #2ecc71;">🔐 Iniciar Sesión</a>
+        </div>
+    <% } %>
+
+    <div class="container">
+        <h1>Cine Caproni</h1>
+        <p>Bienvenido al sistema de gestión de Cine Caproni. Selecciona un módulo para coordinar las funciones, películas y salas del día de hoy.</p>
+        
+        <div class="menu-grid">
+            <!-- 🔐 CONTROL DE ACCESO: Solo Administradores y Empleados ven Salas y Tickets -->
+            <% if (user && (user.rol === 'Administrador' || user.rol === 'Empleado')) { %>
+                <a href="/salas"><span>🎬</span> Gestionar Salas</a>
+                <a href="/tickets"><span>🎟️</span> Gestionar Tickets</a>
+            <% } %>
+
+            <!-- 🟢 PÚBLICO: Todo el mundo (incluyendo Clientes) puede ver la Cartelera -->
+            <a href="/cartelera"><span>🎞️</span> Ver Cartelera</a>
+            
+            <!-- 🟢 PÚBLICO: Ver Funciones (para ver horarios disponibles) -->
+            <a href="/ver-funciones"><span>📅</span> Ver Funciones</a>
+
+            <!-- 🍿 DULCERÍA: Acceso al catálogo de dulcería -->
+            <a href="/api/dulces/catalogo"><span>🍿</span> Dulcería</a>
+        </div>
+    </div>
+</body>
+</html>

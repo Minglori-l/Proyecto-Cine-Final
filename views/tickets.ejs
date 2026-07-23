@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gestión de Tickets</title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <style>
+        /* Fondo con degradado temático de cielo matutino */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, #d4ecfc 0%, #eff6ff 45%, #f9fbfd 100%);
+            background-attachment: fixed; /* Mantiene el degradado fijo al hacer scroll */
+            margin: 0;
+            padding: 40px 20px;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 👑 Barra de usuario superior */
+        .user-bar {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e3d59;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(30, 61, 89, 0.15);
+            box-sizing: border-box;
+        }
+
+        .btn-logout {
+            background-color: #e74c3c;
+            color: white;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+
+        .btn-logout:hover {
+            background-color: #c0392b;
+        }
+
+        /* Contenedor tipo tarjeta limpia para la tabla */
+        .content-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85); /* Blanco traslúcido */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(31, 61, 89, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-sizing: border-box;
+            margin-bottom: 30px;
+        }
+
+        /* Título de la sección */
+        h1, h2 {
+            color: #1e3d59;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h1 { font-size: 2.2rem; margin-bottom: 25px; }
+        h2 { font-size: 1.6rem; margin-bottom: 15px; border-bottom: 2px dashed #b4dbf7; padding-bottom: 8px; }
+
+        /* Botón azul estilizado para nueva venta */
+        .btn-create {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn-create:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Estilización moderna para la Tabla de Datos */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden; /* Para que los bordes redondeados afecten a las filas */
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        th {
+            background-color: #1e3d59;
+            color: #ffffff;
+            font-weight: 600;
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eef2f5;
+            color: #4a5568;
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafd; /* Resalta la fila al pasar el mouse */
+        }
+
+        /* Contenedor flexible de acciones dentro de la celda */
+        .actions-cell {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* Enlaces de acciones (Editar / Eliminar) */
+        .link-edit {
+            color: #2ecc71;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .link-edit:hover {
+            color: #27ae60;
+            text-decoration: underline;
+        }
+
+        .btn-delete {
+            color: #e74c3c;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+            padding: 0;
+        }
+
+        .btn-delete:hover {
+            color: #c0392b;
+            text-decoration: underline;
+        }
+
+        .link-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #718096;
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 15px;
+            transition: color 0.2s;
+        }
+
+        .link-back:hover {
+            color: #1e3d59;
+        }
+
+        /* Contenedor dinámico de la API */
+        .api-render-container {
+            background: #fdfefe;
+            border-left: 5px solid #2ecc71;
+            padding: 15px 20px;
+            border-radius: 4px 10px 10px 4px;
+            margin-top: 10px;
+        }
+        
+        .api-item {
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.92rem;
+        }
+        
+        .api-item:last-child { border-bottom: none; }
+        .badge-api { background: #2ecc71; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- 👤 BARRA DE USUARIO LOGUEADO -->
+    <% if (user) { %>
+        <div class="user-bar">
+            <span>👤 Conectado como: <strong><%= user.username %></strong> (<span style="color:#f1c40f;"><%= user.rol %></span>)</span>
+            <a href="/users/logout" class="btn-logout">🔑 Cerrar Sesión</a>
+        </div>
+    <% } %>
+
+    <div class="content-container">
+        <h1>🎟️ Tickets Vendidos (Renderizado por Vista/EJS)</h1>
+        
+        <!-- 🔐 BOTÓN VENDER TICKET: Solo visible para Administrador y Empleado -->
+        <% if (user && (user.rol === 'Administrador' || user.rol === 'Empleado')) { %>
+            <a href="/tickets/nuevo" class="btn-create">+ Vender Nuevo Ticket</a>
+        <% } %>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Función (Fecha y Sala)</th>
+                    <th>Asiento</th>
+                    <th>Precio</th>
+                    <!-- 🔐 COLUMNA ACCIONES: Oculta por completo para clientes -->
+                    <% if (user && (user.rol === 'Administrador' || user.rol === 'Empleado')) { %>
+                        <th>Acciones</th>
+                    <% } %>
+                </tr>
+            </thead>
+            <tbody>
+                <% tickets.forEach(function(ticket) { %>
+                    <tr>
+                        <td><%= ticket.id %></td>
+                        <td><%= new Date(ticket.fecha).toLocaleString() %> - <strong><%= ticket.sala_nombre %></strong></td>
+                        <td>Asiento <%= ticket.asiento %></td>
+                        <td><strong>$<%= ticket.precio %></strong></td>
+                        
+                        <!-- 🔐 CELDAS DE ACCIÓN: Solo para Administradores y Empleados -->
+                        <% if (user && (user.rol === 'Administrador' || user.rol === 'Empleado')) { %>
+                            <td>
+                                <div class="actions-cell">
+                                    <a href="/tickets/editar/<%= ticket.id %>" class="link-edit">✏️ Editar</a>
+                                    <button onclick="eliminarTicket('<%= ticket.id %>')" class="btn-delete">🗑️ Eliminar</button>
+                                </div>
+                            </td>
+                        <% } %>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+
+        <a href="/" class="link-back">🏠 Volver al inicio</a>
+    </div>
+
+    <div class="content-container">
+        <h2>⚡ Monitor en Vivo <span class="badge-api">CLIENT-SIDE FETCH</span></h2>
+        <p style="color:#718096; font-size:0.9rem; margin-top:0;">Esta sección se dibuja dinámicamente en el navegador pidiendo datos JSON puros a la API:</p>
+        
+        <div class="api-render-container">
+            <div id="lista-tickets-api">
+                <p style="color:#a0aec0; font-style:italic;">Consultando pasarelas de pago y base de datos...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // 🗑️ Función para eliminar un ticket (Apunta a router.delete('/eliminar/:id'))
+    function eliminarTicket(id) {
+        if (confirm('¿Seguro que quieres borrar este ticket definitivamente?')) {
+            fetch('/api/tickets/eliminar/' + id, { method: 'DELETE' })
+            .then(respuesta => {
+                if (!respuesta.ok) {
+                    throw new Error('No autorizado');
+                }
+                window.location.reload(); 
+            })
+            .catch(error => {
+                console.error('Error al eliminar:', error);
+                alert('No tienes los permisos necesarios para realizar esta acción o la ruta no existe.');
+            });
+        }
+    }
+
+    // ⚡ Monitor en Vivo - Código AJAX / Fetch (CSR)
+    document.addEventListener("DOMContentLoaded", function() {
+        // 🔥 CORRECCIÓN AQUÍ: /api/tickets (de app.js) + /api (de tickets.js)
+        fetch('/api/tickets/api') 
+            .then(response => {
+                if (!response.ok) {
+                    console.error("👉 Error en servidor. Código de estado:", response.status);
+                    throw new Error('Código de error: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                const contenedor = document.getElementById('lista-tickets-api');
+                contenedor.innerHTML = ''; // Limpiamos el texto de carga
+                
+                if(!data || data.length === 0) {
+                    contenedor.innerHTML = '<p style="color:#a0aec0;">No hay transacciones recientes en el log.</p>';
+                    return;
+                }
+
+                // Tomamos solo los últimos 3 elementos para simular un monitor en tiempo real
+                const ultimosTickets = data.slice(-3).reverse();
+
+                ultimosTickets.forEach(t => {
+                    const div = document.createElement('div');
+                    div.className = 'api-item';
+                    div.innerHTML = `
+                        <span>🆔 <strong>Ticket #${t.id}</strong> - Asiento: ${t.asiento}</span>
+                        <span style="color:#27ae60;">💰 Valor: <strong>$${t.precio}</strong></span>
+                    `;
+                    contenedor.appendChild(div);
+                });
+            })
+            .catch(error => {
+                console.error('Error en fetch de la API:', error);
+                document.getElementById('lista-tickets-api').innerHTML = 
+                    '<p style="color:#e67e22;">⚠️ <strong>Acceso restringido o error de carga:</strong> Solo los administradores y empleados autorizados pueden monitorizar ventas en tiempo real.</p>';
+            });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Nueva Sala</title>
+    <link rel='stylesheet' href='/stylesheets/style.css' />
+    <style>
+        /* Fondo con degradado temático de cielo matutino */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, #d4ecfc 0%, #eff6ff 45%, #f9fbfd 100%);
+            background-attachment: fixed;
+            margin: 0;
+            padding: 40px 20px;
+            color: #2c3e50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Contenedor tipo tarjeta limpia */
+        .content-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(31, 61, 89, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #1e3d59;
+            font-size: 1.8rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed #b4dbf7;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #2c3e50;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn-submit {
+            padding: 11px 20px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.2);
+        }
+
+        .btn-submit:hover {
+            background-color: #27ae60;
+        }
+
+        .link-cancel {
+            margin-left: 15px;
+            text-decoration: none;
+            color: #718096;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .link-cancel:hover {
+            color: #1e3d59;
+            text-decoration: underline;
+        }
+
+        /* Mensaje de denegado */
+        .error-card {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🔐 CONTROL DE ACCESO EN SERVIDOR: Solo Personal Autorizado -->
+    <% if (user && (user.rol === 'Administrador' || user.rol === 'Empleado')) { %>
+
+        <div class="content-container">
+            <h1>🎬 Registrar Nueva Sala</h1>
+            
+            <form action="/salas/nueva" method="POST">
+                <div class="form-group">
+                    <label for="nombre">Nombre de la Sala:</label>
+                    <input type="text" id="nombre" name="nombre" required placeholder="Ej. Sala VIP 1">
+                </div>
+
+                <div class="form-group">
+                    <label for="capacidad">Capacidad (Asientos):</label>
+                    <input type="number" id="capacidad" name="capacidad" required placeholder="Ej. 120" min="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo_pantalla">Tipo de Pantalla:</label>
+                    <select id="tipo_pantalla" name="tipo_pantalla" required>
+                        <option value="2D">2D</option>
+                        <option value="3D">3D</option>
+                        <option value="IMAX">IMAX</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 25px; display: flex; align-items: center;">
+                    <button type="submit" class="btn-submit">💾 Guardar Sala</button>
+                    <a href="/salas" class="link-cancel">Cancelar</a>
+                </div>
+            </form>
+        </div>
+
+    <% } else { %>
+        
+        <!-- 🚫 VISTA ALTERNATIVA PARA CLIENTES -->
+        <div class="content-container error-card">
+            <h1 style="color: #e74c3c; border-bottom: none;">⚠️ Acción No Autorizada</h1>
+            <p style="color: #e67e22; font-weight: 500;">No tienes los permisos administrativos necesarios para dar de alta nueva infraestructura en el complejo.</p>
+            <hr style="border: none; border-top: 1px dashed #cbd5e1; margin: 20px 0;">
+            <a href="/" class="link-cancel" style="margin-left: 0;">🏠 Volver al inicio</a>
+        </div>
+
+    <% } %>
+
+</body>
+</html>
